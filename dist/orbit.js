@@ -1,4 +1,4 @@
-import { TITLE, INTRO, INTRO_NEXT, A, match } from './portfolio-content.js';
+import { TITLE, INTRO, INTRO_NEXT, LINKS, A, match } from './portfolio-content.js';
 import { AvatarAdapter } from './avatar-adapter.js';
 
 const $ = selector => document.querySelector(selector);
@@ -359,5 +359,10 @@ $('#welcome').remove();
 const hasPassLink = () => new URLSearchParams(location.hash.slice(1)).has('pass');
 if (hasPassLink()) startGuide($('#guide-info'));
 window.addEventListener('hashchange', () => { if (hasPassLink() && !adapter.ready) startGuide($('#guide-info')); });
-typeReply(INTRO, 'welcome', '', INTRO_NEXT);
+// A link such as https://pixeltronic.dev/?ask=impact opens on that prewritten answer, as if the visitor
+// had asked the question. The intro is shown in full first so its typing does not hold the answer up.
+const linkName = new URLSearchParams(location.search).get('ask');
+const linkedQuestion = linkName && Object.hasOwn(LINKS, linkName) ? LINKS[linkName] : '';
+if (linkedQuestion) { showReply(createReply('welcome'), INTRO, true); ask(linkedQuestion, false); }
+else typeReply(INTRO, 'welcome', '', INTRO_NEXT);
 viewport();
