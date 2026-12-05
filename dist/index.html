@@ -4,14 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-foIoXnMChJvrgp0SndQjXSAHLPOgihwxm/n3cczj8BE=' https://avatar.pixeltronic.dev https://static.cloudflareinsights.com https://stats.pixeltronic.dev blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://avatar.pixeltronic.dev; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: mediastream: https:; connect-src 'self' https: wss:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="theme-color" content="#eae0cf">
   <meta name="description" content="Portfolio of Gerrit Hoskins, a product engineer who takes web and mobile products from the user problem through release and into production.">
   <title>Gerrit Hoskins – Product Engineer, web and mobile | pixeltronic.dev</title>
   <link rel="canonical" href="https://pixeltronic.dev/">
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://pixeltronic.dev/">
   <meta property="og:site_name" content="pixeltronic.dev">
@@ -51,6 +46,11 @@
     ]
   }
   </script>
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#eae0cf">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
@@ -62,7 +62,8 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="orbit-bar">
     <span class="orbit-wordmark">pixeltronic.dev</span>
-    <button id="theme" class="quiet-button icon-button" type="button" aria-label="Dark theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button>
+    <theme-toggle><button id="theme" class="quiet-button icon-button" type="button" aria-label="Dark theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button></theme-toggle>
+    <script type="module" src="/theme-toggle.js"></script>
     <button id="privacy" class="quiet-button icon-button" type="button" aria-label="Privacy" aria-expanded="false" aria-controls="privacy-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></button>
   </header>
   <main id="main" class="orbit-main" tabindex="-1">
@@ -160,7 +161,7 @@
   </section>
   <div id="announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <script type="module" src="orbit.js"></script>
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "58c27efade08486bbb3d61748aef43eb"}'></script>
-<script defer src="https://stats.pixeltronic.dev/script.js" data-website-id="5625c397-6cb1-4569-9704-c7893d8fa753" data-do-not-track="true"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "58c27efade08486bbb3d61748aef43eb"}'></script>
+  <script defer src="https://stats.pixeltronic.dev/script.js" data-website-id="5625c397-6cb1-4569-9704-c7893d8fa753" data-do-not-track="true"></script>
 </body>
 </html>

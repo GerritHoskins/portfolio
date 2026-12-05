@@ -28,7 +28,7 @@ async function mockApi(context, handler) {
 }
 
 const cors = {
-  'access-control-allow-origin': 'http://127.0.0.1:4173',
+  'access-control-allow-origin': `http://127.0.0.1:${process.env.PORT || 4173}`,
   'access-control-allow-methods': 'POST, OPTIONS',
   'access-control-allow-headers': 'content-type',
 };

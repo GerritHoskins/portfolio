@@ -4,29 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; img-src 'self' data:; font-src https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'sha256-foIoXnMChJvrgp0SndQjXSAHLPOgihwxm/n3cczj8BE=' https://static.cloudflareinsights.com https://stats.pixeltronic.dev; connect-src https://avatar.pixeltronic.dev https://cloudflareinsights.com https://stats.pixeltronic.dev">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="theme-color" content="#eae0cf">
   <meta name="robots" content="noindex">
   <title>Request access - pixeltronic.dev</title>
-  <link rel="icon" href="/favicon.ico" sizes="48x48">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
-  <script>try { if (localStorage.getItem('pxt-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+  <!-- include: partials/head.html -->
   <link rel="stylesheet" href="styles.css">
   <style>
-    body { --action: #213448; --action-text: #f5f1e8; --hover: rgba(33,52,72,.06); --highlight: var(--primary-light); }
-    [data-theme="dark"] body { --action: #a6c7d6; --action-text: #1a2635; --hover: rgba(234,224,207,.07); --highlight: #3d4f66; }
-    ::selection { background: var(--highlight); color: var(--text); }
-    :focus-visible { outline: 2px solid var(--text-accent); outline-offset: 2px; }
-    .orbit-bar { display: flex; align-items: center; gap: 2px; min-height: 56px; padding: 6px 40px 6px 48px; max-width: 1400px; width: 100%; margin: 0 auto; }
-    .orbit-wordmark { flex: 1; font-size: 15px; font-weight: 700; letter-spacing: -.01em; color: var(--text); text-decoration: none; }
-    #theme { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; min-height: 44px; margin-left: auto; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--text-light); cursor: pointer; }
-    #theme[hidden] { display: none; }
-    #theme:hover { background: var(--hover); color: var(--text); }
-    #theme svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
     .access { width: min(560px, calc(100% - 40px)); margin: 0 auto; padding: 40px 0 64px; }
     .access .eyebrow { font: 400 12px/1.5 var(--mono); color: var(--text-light); }
     .access h1 { margin: 14px 0 16px; font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
@@ -54,17 +36,11 @@
     .status.ok { color: var(--ok-text); }
     .status.err { color: var(--err); }
     .access .back { display: inline-flex; align-items: center; min-height: 44px; margin-top: 28px; font-size: 14px; }
-    @media (max-width: 600px) {
-      .orbit-bar { padding: 6px 12px 6px 20px; }
-    }
   </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="orbit-bar">
-    <a class="orbit-wordmark" href="/" aria-label="pixeltronic.dev, home">pixeltronic.dev</a>
-    <button id="theme" class="quiet-button icon-button" type="button" aria-label="Dark theme" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button>
-  </header>
+  <!-- include: partials/site-bar.html -->
   <main id="main" class="access" tabindex="-1">
     <p class="eyebrow">Page guide · pass key</p>
     <h1>Request access to the page guide.</h1>
@@ -94,7 +70,6 @@
     <a class="back" href="/"><span aria-hidden="true" style="padding:0 6px 0 0">←</span>Back to portfolio</a>
   </main>
   <script src="access.js"></script>
-  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "58c27efade08486bbb3d61748aef43eb"}'></script>
-  <script defer src="https://stats.pixeltronic.dev/script.js" data-website-id="5625c397-6cb1-4569-9704-c7893d8fa753" data-do-not-track="true"></script>
+  <!-- include: partials/analytics.html -->
 </body>
 </html>

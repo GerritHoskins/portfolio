@@ -4,11 +4,15 @@ A static portfolio with an optional, separately hosted AI page guide. The site c
 
 ## Source and generated files
 
-Edit `portfolio-template.html` for the home page, `styles.css` for shared styles, and `access.html` / `privacy.html` for the supporting pages. `avatar-poster.jpg`, `og-image.png` and the icons (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) are required build inputs. `favicon.svg` is the icon source; after changing it, run `npm run build:icons` to regenerate the `.ico` and touch icon. `404.html`, `robots.txt` and `sitemap.xml` ship as-is; `404.html` is served for missing paths at any depth, so its local URLs must stay root-relative.
+Edit `portfolio-template.html` for the home page, `styles.css` for the styles every page shares (colour tokens, the top bar, the theme button), `orbit.css` for the home page, and `access.html` / `privacy.html` for the supporting pages. `avatar-poster.jpg`, `og-image.png` and the icons (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) are required build inputs. `favicon.svg` is the icon source; after changing it, run `npm run build:icons` to regenerate the `.ico` and touch icon. `404.html`, `robots.txt` and `sitemap.xml` ship as-is; `404.html` is served for missing paths at any depth, so its local URLs must stay root-relative.
+
+Markup that every page repeats lives in `partials/`: the head boilerplate with the theme bootstrap script, the analytics tags, the top bar and the theme button. A page pulls one in with `<!-- include: partials/name.html -->` alone on its line; a partial may include another. The build expands includes before it validates a page, so a change to a partial reaches every page that uses it. `theme-toggle.js` defines the `<theme-toggle>` element that wires the theme button on every page; the button stays hidden until that script has run.
 
 Each page declares a Content-Security-Policy `<meta>` tag. Inline scripts are allowed only by SHA-256 hash, and a unit check fails if an inline script changes without its hash. Put new page logic in a `.js` file instead (see `access.js`). The home page policy leaves `connect-src`, `media-src` and `img-src` open to `https:`/`wss:` because the guide's WebRTC provider picks its media servers at runtime.
 
 `npm run build:portfolio` validates the inputs before writing `index.html` and the release directory, `dist/`. The root `index.html` and files in `dist/` are tracked generated outputs: rebuild them after source changes and include the resulting changes with the source commit. Do not edit the generated copies independently.
+
+`orbit.js`, `avatar-adapter.js` and `theme-toggle.js` start with `// @ts-check` and carry JSDoc types; `jsconfig.json` holds the compiler settings for editors and for `tsc -p jsconfig.json`. TypeScript is not a development dependency of this repository, so that type check is not part of `npm run check`.
 
 The build uses Node's standard library. `cv-content.css` and `avatar-test.html` are legacy resources, not release inputs. The latter loads the live guide and is not an automated test.
 
@@ -28,7 +32,7 @@ npm run build:portfolio
 npm run check
 ```
 
-The check suite combines dependency-free Node checks with Playwright browser regressions in Chromium, Firefox, and WebKit. Build first: the checks deliberately do not rebuild for you. Unit checks reject stale generated files, and browser checks serve the existing `dist/`. The parts can also be run separately:
+The check suite combines dependency-free Node checks with Playwright browser regressions in Chromium, Firefox, and WebKit. Build first: the checks deliberately do not rebuild for you. Unit checks reject stale generated files, and browser checks serve the existing `dist/` on port 4173. Set `PORT` to use another port when that one is taken. The parts can also be run separately:
 
 ```sh
 npm run check:unit
@@ -57,9 +61,9 @@ After building, serve only the release directory on loopback:
 npm run preview
 ```
 
-Open `http://127.0.0.1:4173/`. A normal browser preview downloads the live guide JavaScript, Google Fonts, and Cloudflare Analytics. Use the offline browser tests for a preview that blocks those requests. Do not use the access form with real contact details during verification.
+Open `http://127.0.0.1:4173/` (or the port given in `PORT`). A normal browser preview downloads the live guide JavaScript, Google Fonts, and Cloudflare Analytics. Use the offline browser tests for a preview that blocks those requests. Do not use the access form with real contact details during verification.
 
-The guide is loaded from `https://avatar.pixeltronic.dev/widget/avatar.js`; its backend and provider integrations live outside this repository. The static page hides its guide controls until the custom element is available. The access form sends JSON to the separately hosted `/api/access-request` endpoint only after submission. If JavaScript is unavailable, the form remains disabled and offers an email fallback.
+The guide is loaded from `https://avatar.pixeltronic.dev/widget/avatar.js`; its backend and provider integrations live outside this repository. The static page hides its guide controls until the custom element is available. `avatar-adapter.js` is the only file that knows the widget: it prefers the widget's host API (a `snapshot` property, `snapshotchange` and `focusinput` events, `toggleRecording()` and `interrupt()`) and falls back to reading the widget's named shadow parts for a deployed widget that predates that API. `tests/browser/orbit-api.spec.mjs` covers the first contract and `tests/browser/orbit.spec.mjs` the second; once the deployed widget has the API, the fallback and its tests can be removed. The access form sends JSON to the separately hosted `/api/access-request` endpoint only after submission. If JavaScript is unavailable, the form remains disabled and offers an email fallback.
 
 ## Release acceptance
 
