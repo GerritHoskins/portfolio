@@ -12,7 +12,7 @@ Each page declares a Content-Security-Policy `<meta>` tag. Inline scripts are al
 
 `npm run build:portfolio` validates the inputs before writing `index.html` and the release directory, `dist/`. The root `index.html` and files in `dist/` are tracked generated outputs: rebuild them after source changes and include the resulting changes with the source commit. Do not edit the generated copies independently.
 
-`orbit.js`, `avatar-adapter.js` and `theme-toggle.js` start with `// @ts-check` and carry JSDoc types; `jsconfig.json` holds the compiler settings for editors and for `tsc -p jsconfig.json`. TypeScript is not a development dependency of this repository, so that type check is not part of `npm run check`.
+`orbit.js`, `avatar-adapter.js` and `theme-toggle.js` start with `// @ts-check` and carry JSDoc types; `jsconfig.json` holds the compiler settings for editors and for `npm run check:types`, which is part of `npm run check`. Nothing is compiled: the browser runs these files as written.
 
 The build uses Node's standard library. `cv-content.css` and `avatar-test.html` are legacy resources, not release inputs. The latter loads the live guide and is not an automated test.
 
@@ -32,10 +32,11 @@ npm run build:portfolio
 npm run check
 ```
 
-The check suite combines dependency-free Node checks with Playwright browser regressions in Chromium, Firefox, and WebKit. Build first: the checks deliberately do not rebuild for you. Unit checks reject stale generated files, and browser checks serve the existing `dist/` on port 4173. Set `PORT` to use another port when that one is taken. The parts can also be run separately:
+The check suite combines dependency-free Node checks, a type check of the annotated scripts, and Playwright browser regressions in Chromium, Firefox, and WebKit. Build first: the checks deliberately do not rebuild for you. Unit checks reject stale generated files, and browser checks serve the existing `dist/` on port 4173. Set `PORT` to use another port when that one is taken. The parts can also be run separately:
 
 ```sh
 npm run check:unit
+npm run check:types
 npm run check:browser
 ```
 

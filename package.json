@@ -9,12 +9,14 @@
   "scripts": {
     "build:portfolio": "node build-portfolio.js",
     "preview": "node scripts/preview.mjs",
-    "check": "npm run check:unit && npm run check:browser",
+    "check": "npm run check:unit && npm run check:types && npm run check:browser",
     "check:unit": "node --test tests/*.test.mjs",
+    "check:types": "tsc -p jsconfig.json",
     "check:browser": "playwright test",
     "build:icons": "node scripts/icons.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.0"
+    "@playwright/test": "1.65.0",
+    "typescript": "7.0.2"
   }
 }
