@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; img-src 'self' data:; font-src https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'sha256-foIoXnMChJvrgp0SndQjXSAHLPOgihwxm/n3cczj8BE=' https://static.cloudflareinsights.com https://stats.pixeltronic.dev; connect-src 'self' https://cloudflareinsights.com https://stats.pixeltronic.dev">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="theme-color" content="#eae0cf">
   <meta name="robots" content="noindex">
   <title>Privacy information - pixeltronic.dev</title>
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#eae0cf">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
   <script>try { if (localStorage.getItem('pxt-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
   <link rel="stylesheet" href="styles.css">
   <style>
@@ -31,8 +31,10 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <a class="wordmark" href="/" aria-label="pixeltronic.dev, home">pixeltronic<span>.</span>dev</a>
+  <header class="orbit-bar">
+    <a class="orbit-wordmark" href="/" aria-label="pixeltronic.dev, home">pixeltronic.dev</a>
+    <theme-toggle><button id="theme" class="quiet-button icon-button" type="button" aria-label="Dark theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg></button></theme-toggle>
+    <script type="module" src="/theme-toggle.js"></script>
   </header>
   <main id="main" class="doc" tabindex="-1">
     <p class="eyebrow">Page guide · privacy</p>

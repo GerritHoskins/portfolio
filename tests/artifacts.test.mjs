@@ -4,20 +4,39 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
+import os from 'node:os';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = name => fs.readFileSync(path.join(root, name));
 
-test('checked-in generated files match their sources', () => {
-  for (const [source, output] of [
-    ['portfolio-template.html', 'index.html'],
-    ['portfolio-template.html', 'dist/index.html'],
-    ...['styles.css', 'orbit.css', 'orbit.js', 'avatar-adapter.js', 'portfolio-content.js', 'access.html', 'privacy.html', 'og-image.png', 'avatar-poster.jpg', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'access.js', '404.html', 'robots.txt', 'sitemap.xml'].map(name => [name, `dist/${name}`]),
-  ]) assert.deepEqual(read(output), read(source), `${output} is stale; run npm run build:portfolio`);
+// Pages are assembled from partials, so staleness is judged against a fresh build of the
+// current sources in a scratch copy, not against the source files themselves.
+test('checked-in generated files match a fresh build of their sources', (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-artifacts-test-'));
+  t.after(() => {
+    assert.equal(path.dirname(path.resolve(directory)), path.resolve(os.tmpdir()));
+    assert.ok(path.basename(directory).startsWith('portfolio-artifacts-test-'));
+    fs.rmSync(directory, { recursive: true, force: true });
+  });
+  for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+    if (entry.isFile()) fs.copyFileSync(path.join(root, entry.name), path.join(directory, entry.name));
+  }
+  fs.cpSync(path.join(root, 'partials'), path.join(directory, 'partials'), { recursive: true });
+  fs.rmSync(path.join(directory, 'index.html'), { force: true });
+  const result = spawnSync(process.execPath, ['build-portfolio.js'], { cwd: directory, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  const built = fs.readdirSync(path.join(directory, 'dist')).sort();
+  assert.deepEqual(fs.readdirSync(path.join(root, 'dist')).sort(), built, 'dist/ has missing or leftover files; run npm run build:portfolio');
+  for (const name of built) {
+    assert.deepEqual(read(`dist/${name}`), fs.readFileSync(path.join(directory, 'dist', name)), `dist/${name} is stale; run npm run build:portfolio`);
+  }
+  assert.deepEqual(read('index.html'), fs.readFileSync(path.join(directory, 'index.html')), 'index.html is stale; run npm run build:portfolio');
 });
 
-for (const filename of ['portfolio-template.html', 'access.html', 'privacy.html', '404.html']) {
+// The checks below read the built pages, which the test above ties to the sources.
+for (const filename of ['dist/index.html', 'dist/access.html', 'dist/privacy.html', 'dist/404.html']) {
   test(`${filename} has valid inline scripts, unique IDs and working local references`, () => {
     const html = read(filename).toString();
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
@@ -36,7 +55,7 @@ for (const filename of ['portfolio-template.html', 'access.html', 'privacy.html'
   });
 }
 
-for (const filename of ['portfolio-template.html', 'access.html', 'privacy.html', '404.html']) {
+for (const filename of ['dist/index.html', 'dist/access.html', 'dist/privacy.html', 'dist/404.html']) {
   test(`${filename} has a CSP that allows each inline script by hash and nothing else inline`, () => {
     const html = read(filename).toString();
     const policy = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/)?.[1];

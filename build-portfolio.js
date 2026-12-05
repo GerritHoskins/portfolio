@@ -20,6 +20,7 @@ const sources = new Map([
   ['favicon.svg', 'favicon.svg'],
   ['apple-touch-icon.png', 'apple-touch-icon.png'],
   ['access.js', 'access.js'],
+  ['theme-toggle.js', 'theme-toggle.js'],
   ['404.html', '404.html'],
   ['robots.txt', 'robots.txt'],
   ['sitemap.xml', 'sitemap.xml'],
@@ -35,6 +36,41 @@ for (const [output, source] of sources) {
     inputs.set(output, fs.readFileSync(sourcePath));
   } catch (error) {
     throw new Error(`Required portfolio input ${source} could not be read.`, { cause: error });
+  }
+}
+
+// Markup shared by several pages lives once in partials/. A page pulls one in with a comment
+// alone on its line, <!-- include: partials/name.html -->, and a partial may include another.
+// Expansion happens here, before validation, so every check below sees the page as shipped.
+const partials = new Map();
+function readPartial(name, from) {
+  if (!/^partials\/[\w-]+\.html$/.test(name)) {
+    throw new Error(`${from} includes ${name}, which is not an HTML file in partials/.`);
+  }
+  if (!partials.has(name)) {
+    try {
+      partials.set(name, fs.readFileSync(path.join(root, name), 'utf8').replace(/(?:\r?\n)+$/, ''));
+    } catch (error) {
+      throw new Error(`Required portfolio input ${name} could not be read.`, { cause: error });
+    }
+  }
+  return partials.get(name);
+}
+function expandIncludes(html, from, chain = []) {
+  const newline = html.includes('\r\n') ? '\r\n' : '\n';
+  const expanded = html.replace(/^([ \t]*)<!--\s*include:\s*(\S+)\s*-->[ \t]*(?=\r?$)/gm, (_, indent, name) => {
+    if (chain.includes(name)) throw new Error(`${from} includes ${name} in a loop.`);
+    return expandIncludes(readPartial(name, from), name, [...chain, name])
+      .split(/\r?\n/).map(line => (line ? indent + line : line)).join(newline);
+  });
+  if (/<!--\s*include:/.test(expanded)) {
+    throw new Error(`${from} has an include that is not alone on its line.`);
+  }
+  return expanded;
+}
+for (const [output, bytes] of inputs) {
+  if (output.endsWith('.html')) {
+    inputs.set(output, Buffer.from(expandIncludes(bytes.toString('utf8'), sources.get(output))));
   }
 }
 

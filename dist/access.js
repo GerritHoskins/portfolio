@@ -1,18 +1,6 @@
-// Theme toggle and access-request form for access.html. Kept external so the
-// page's Content-Security-Policy needs no inline-script allowance beyond the
-// hashed theme bootstrap in <head>.
-(function () {
-  var themeButton = document.getElementById('theme');
-  function syncTheme() { themeButton.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark')); }
-  themeButton.addEventListener('click', function () {
-    var dark = document.documentElement.dataset.theme !== 'dark';
-    if (dark) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
-    try { localStorage.setItem('pxt-theme', dark ? 'dark' : 'light'); } catch (e) { /* The page still works without storage. */ }
-    syncTheme();
-  });
-  syncTheme();
-  themeButton.hidden = false;
-})();
+// Access-request form for access.html. Kept external so the page's
+// Content-Security-Policy needs no inline-script allowance beyond the hashed
+// theme bootstrap in <head>. The theme button is wired by theme-toggle.js.
 (function () {
   var API = 'https://avatar.pixeltronic.dev/api/access-request';
   var form = document.getElementById('request-form');

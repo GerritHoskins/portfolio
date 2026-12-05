@@ -73,6 +73,30 @@ test('theme choice survives reload and remains accessible with unavailable stora
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('the theme toggle works on every page with a bar and is out of reach without JavaScript', async ({ page, browser, baseURL }) => {
+  const paths = ['/', '/access.html', '/privacy.html'];
+  for (const path of paths) {
+    await page.goto(path);
+    const toggle = page.getByRole('button', { name: 'Dark theme' });
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await toggle.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await toggle.click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  }
+  // Without its script the button would do nothing, so it is not shown or focusable.
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  await context.route('**/*', route => new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort());
+  const plain = await context.newPage();
+  for (const path of paths) {
+    await plain.goto(baseURL + path);
+    await expect(plain.locator('#theme')).toBeHidden();
+  }
+  await context.close();
+});
+
 // Compute rendered foreground/background contrast, including translucent cards.
 // Skip decorative artwork and disabled controls, which carry no required content.
 test('content text meets contrast and essential metadata has a readable size in both themes', async ({ page }) => {

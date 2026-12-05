@@ -7,9 +7,11 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const sourceNames = ['portfolio-template.html', 'styles.css', 'orbit.css', 'orbit.js', 'avatar-adapter.js', 'portfolio-content.js', 'access.html', 'privacy.html', 'og-image.png', 'avatar-poster.jpg', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'access.js', '404.html', 'robots.txt', 'sitemap.xml'];
+const sourceNames = ['portfolio-template.html', 'styles.css', 'orbit.css', 'orbit.js', 'avatar-adapter.js', 'portfolio-content.js', 'access.html', 'privacy.html', 'og-image.png', 'avatar-poster.jpg', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'access.js', 'theme-toggle.js', '404.html', 'robots.txt', 'sitemap.xml'];
 const outputNames = ['index.html', ...sourceNames.slice(1)];
-const snapshot = new Map([...sourceNames, 'build-portfolio.js', 'package.json']
+// Shared markup the pages pull in with <!-- include: partials/name.html -->.
+const partialNames = ['partials/head.html', 'partials/analytics.html', 'partials/theme-toggle.html', 'partials/site-bar.html'];
+const snapshot = new Map([...sourceNames, ...partialNames, 'build-portfolio.js', 'package.json']
   .map((name) => [name, fs.readFileSync(path.join(root, name))]));
 
 function fixture(t, withOutputs = true) {
@@ -19,6 +21,7 @@ function fixture(t, withOutputs = true) {
     assert.ok(path.basename(directory).startsWith('portfolio-build-test-'));
     fs.rmSync(directory, { recursive: true, force: true });
   });
+  fs.mkdirSync(path.join(directory, 'partials'));
   for (const [name, bytes] of snapshot) fs.writeFileSync(path.join(directory, name), bytes);
   if (withOutputs) {
     fs.mkdirSync(path.join(directory, 'dist'));
@@ -40,7 +43,7 @@ function previousOutputsAreUntouched(directory) {
   }
 }
 
-for (const missing of sourceNames) {
+for (const missing of [...sourceNames, ...partialNames]) {
   test(`missing ${missing} leaves the previous build untouched`, (t) => {
     const directory = fixture(t);
     fs.unlinkSync(path.join(directory, missing));
@@ -78,6 +81,8 @@ const invalidPages = [
   ['privacy.html', 'unshipped local link', (html) => html.replace('href="/access.html"', 'href="/missing.html"'), /unshipped local file/],
   ['privacy.html', 'broken cross-page fragment', (html) => html.replace('href="/access.html"', 'href="/access.html#missing"'), /missing section/],
   ['portfolio-template.html', 'unshipped poster', (html) => html.replace('poster="avatar-poster.jpg"', 'poster="missing.jpg"'), /unshipped local file/],
+  ['privacy.html', 'include outside partials/', (html) => html.replace('partials/head.html', '../build-portfolio.js'), /not an HTML file in partials/],
+  ['access.html', 'include sharing its line', (html) => html.replace('<!-- include: partials/analytics.html -->', '<p><!-- include: partials/analytics.html --></p>'), /not alone on its line/],
 ];
 
 for (const [name, issue, mutate, message] of invalidPages) {
@@ -91,15 +96,36 @@ for (const [name, issue, mutate, message] of invalidPages) {
   });
 }
 
-test('build emits every shipped file byte-for-byte and is repeatable', (t) => {
+test('a partial that includes itself is rejected before writing', (t) => {
   const directory = fixture(t);
+  fs.appendFileSync(path.join(directory, 'partials/site-bar.html'), '<!-- include: partials/site-bar.html -->\n');
+  const result = build(directory);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /in a loop/);
+  previousOutputsAreUntouched(directory);
+});
+
+test('build copies assets byte-for-byte, expands every include and is repeatable', (t) => {
+  const directory = fixture(t);
+  const text = (name) => snapshot.get(name).toString('utf8').trimEnd();
   for (let run = 0; run < 2; run += 1) {
     const result = build(directory);
     assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual(fs.readFileSync(path.join(directory, 'index.html')), snapshot.get('portfolio-template.html'));
     assert.deepEqual(fs.readdirSync(path.join(directory, 'dist')).sort(), [...outputNames].sort());
+    assert.deepEqual(fs.readFileSync(path.join(directory, 'index.html')), fs.readFileSync(path.join(directory, 'dist', 'index.html')));
     for (let i = 0; i < outputNames.length; i += 1) {
-      assert.deepEqual(fs.readFileSync(path.join(directory, 'dist', outputNames[i])), snapshot.get(sourceNames[i]));
+      const built = fs.readFileSync(path.join(directory, 'dist', outputNames[i]));
+      if (!outputNames[i].endsWith('.html')) { assert.deepEqual(built, snapshot.get(sourceNames[i])); continue; }
+      const html = built.toString('utf8');
+      assert.doesNotMatch(html, /<!--\s*include:/, `${outputNames[i]} still has an include`);
+      // Every page shares the head and analytics; the nested toggle arrives through the bar.
+      for (const line of [...text('partials/head.html').split(/\r?\n/), ...text('partials/analytics.html').split(/\r?\n/)]) {
+        assert.ok(html.includes(line), `${outputNames[i]} lacks ${line}`);
+      }
+    }
+    for (const page of ['index.html', 'access.html', 'privacy.html']) {
+      const html = fs.readFileSync(path.join(directory, 'dist', page), 'utf8');
+      assert.ok(html.includes(text('partials/theme-toggle.html').split(/\r?\n/)[0]), `${page} lacks the theme toggle`);
     }
   }
 });
