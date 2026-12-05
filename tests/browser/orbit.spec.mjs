@@ -421,6 +421,29 @@ test('impact question gives measured results and leads on to the product approac
   await expect(page.locator('.reply').last()).toContainText('I release in steps that can be undone');
 });
 
+test('a ?ask= link opens on that answer after the full intro and counts no click', async ({ context, page }) => {
+  const posts = [];
+  await context.route('https://avatar.pixeltronic.dev/api/suggestion-click', route => {
+    posts.push(route.request().postDataJSON()); route.fulfill({ status: 202, body: '{"status":"counted"}' });
+  });
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/?ask=impact');
+  await expect(page.locator('.reply').first()).toContainText('email me');
+  await expect(page.locator('.user-message')).toHaveText('What impact has your work had?');
+  await expect(page.locator('.reply').last()).toContainText('9.8% to 39.6%', {timeout:12000});
+  await expect(page.getByRole('button', {name:'How do you approach product work?',exact:true})).toBeVisible();
+  expect(posts).toEqual([]);
+});
+
+test('an unknown ?ask= name falls back to the usual intro', async ({ page }) => {
+  for (const name of ['nope', 'constructor', '']) {
+    await page.goto(`/?ask=${name}`);
+    await expect(page.getByRole('button', {name:'What have you built?',exact:true})).toBeVisible();
+    await expect(page.locator('.user-message')).toHaveCount(0);
+    await expect(page.locator('.reply')).toHaveCount(1);
+  }
+});
+
 test('suggested question buttons count the clicked question and nothing else', async ({ context, page }) => {
   const posts = [];
   await context.route('https://avatar.pixeltronic.dev/api/suggestion-click', route => {

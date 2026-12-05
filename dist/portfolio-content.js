@@ -54,4 +54,7 @@ function match(q){const s=q.toLowerCase();
  if(/project|built|open|github|repo|work/.test(s))return'open';
  return'fallback'}
 
-export { TITLE, INTRO, INTRO_NEXT, A, match };
+// Names accepted in a ?ask=… link, each mapped to the question it asks on arrival.
+const LINKS={built:Q.built,impact:Q.impact,approach:Q.approach,changelens:Q.changelens,experience:Q.experience,ai:Q.ai,stack:Q.stack,projects:Q.rest,hushpush:Q.hush,conversion:Q.conv,webview:Q.webview,avatar:Q.avatar,contact:Q.contact};
+
+export { TITLE, INTRO, INTRO_NEXT, LINKS, A, match };
