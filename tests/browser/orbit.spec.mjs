@@ -240,7 +240,7 @@ test('reply activity animates only the surrounding rings, with a still reduced-m
 
 test('mobile identity and scrolling history keep clear top and bottom space', async ({ page }) => {
   await page.setViewportSize({width:394,height:853}); await page.goto('/');
-  await expect(page.locator('#avatar-status')).toHaveText('Fullstack Engineer, frontend focus');
+  await expect(page.locator('#avatar-status')).toHaveText('Product Engineer, web and mobile');
   await page.getByRole('button', {name:'What have you built?',exact:true}).click();
   await page.getByRole('button', {name:'How can I reach you?',exact:true}).click();
   const measure = () => page.evaluate(() => {
@@ -284,7 +284,7 @@ test('Stop keeps only visible text, copy does not expose unseen text, retry keep
   await page.addInitScript(() => { window.copies=[];Object.defineProperty(navigator,'clipboard',{value:{writeText: async text=>window.copies.push(text)}}); });
   await page.goto('/');
   await page.getByRole('button', {name:'What have you built?',exact:true}).click();
-  await expect(page.locator('.reply').last().locator('.reply-text')).toContainText('Three');
+  await expect(page.locator('.reply').last().locator('.reply-text')).toContainText('ChangeLens');
   await page.getByRole('button', {name:'Stop reply',exact:true}).click();
   const partial = await page.locator('.reply').last().locator('.reply-text').innerText();
   expect(partial).not.toContain('There are three more');
@@ -409,6 +409,16 @@ test('avatar question explains the live guide and links to the pass-key request'
   await expect(reply).toContainText('pass key');
   await expect(reply.getByRole('link',{name:'request form',exact:true})).toHaveAttribute('href','https://pixeltronic.dev/access.html');
   await expect(page.getByRole('button', {name:'How can I reach you?',exact:true})).toBeVisible();
+});
+
+test('impact question gives measured results and leads on to the product approach', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', {name:'What impact has your work had?',exact:true}).click();
+  await expect(page.locator('.reply').last()).toContainText('9.8% to 39.6%');
+  await page.getByRole('button', {name:'How do you approach product work?',exact:true}).click();
+  await expect(page.locator('.reply').last().getByRole('link',{name:'ChangeLens',exact:true})).toHaveAttribute('href','https://changelens.pixeltronic.dev/');
+  await page.getByRole('textbox').fill('Why are you a product engineer?'); await page.getByRole('textbox').press('Enter');
+  await expect(page.locator('.reply').last()).toContainText('I release in steps that can be undone');
 });
 
 test('suggested question buttons count the clicked question and nothing else', async ({ context, page }) => {
