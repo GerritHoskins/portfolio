@@ -421,6 +421,32 @@ test('impact question gives measured results and leads on to the product approac
   await expect(page.locator('.reply').last()).toContainText('I release in steps that can be undone');
 });
 
+test('profile links sit with the name, clear of the avatar control, and yield on cramped screens', async ({ page }) => {
+  const links = page.locator('.identity-links');
+  for (const size of [{width:1280,height:800},{width:768,height:1024},{width:700,height:600},{width:390,height:844},{width:360,height:640}]) {
+    await page.setViewportSize(size); await page.goto('/');
+    await expect(links.getByRole('link',{name:'GitHub',exact:true})).toHaveAttribute('href','https://github.com/GerritHoskins');
+    await expect(links.getByRole('link',{name:'LinkedIn',exact:true})).toHaveAttribute('href','https://www.linkedin.com/in/gerrit-hoskins/');
+    const overlap = await page.evaluate(() => {
+      const rect = s => document.querySelector(s).getBoundingClientRect();
+      const hit = (a, b) => !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
+      const box = rect('.identity-links');
+      const link = document.querySelector('.identity-links a'), target = rect('.identity-links a');
+      return { control: hit(box, rect('#guide-info')), caption: hit(box, rect('.identity-caption')), talk: hit(box, rect('.conversation')),
+        target: target.height, reachable: document.elementFromPoint(target.x + target.width / 2, target.y + target.height / 2) === link };
+    });
+    expect(overlap.control, `${size.width}x${size.height} control`).toBe(false);
+    expect(overlap.caption, `${size.width}x${size.height} caption`).toBe(false);
+    expect(overlap.talk, `${size.width}x${size.height} conversation`).toBe(false);
+    expect(overlap.target).toBeGreaterThanOrEqual(24);
+    expect(overlap.reachable, `${size.width}x${size.height} reachable`).toBe(true);
+  }
+  for (const size of [{width:320,height:568},{width:844,height:390}]) {
+    await page.setViewportSize(size); await page.goto('/');
+    await expect(links).toBeHidden();
+  }
+});
+
 test('a ?ask= link opens on that answer after the full intro and counts no click', async ({ context, page }) => {
   const posts = [];
   await context.route('https://avatar.pixeltronic.dev/api/suggestion-click', route => {
